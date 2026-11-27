@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KING SHOP</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:tahoma}
+header{text-align:center;padding:28px 10px;background:#191919;border-bottom:2px solid #c69a38}
+header h1{color:#e5b84e;letter-spacing:3px;margin:0}
+header p{color:#aaa;font-size:12px}
+main{max-width:600px;margin:auto;padding:18px}
+h2{color:#e5b84e;font-size:19px}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.product{background:#202020;border:1px solid #393027;border-radius:13px;padding:13px;text-align:center}
+.product .emoji{font-size:42px}
+.product h3{margin:8px 0}
+.price{color:#e5b84e;font-weight:bold}
+label{display:block;margin:17px 0 7px}
+input,select{width:100%;padding:14px;border-radius:9px;border:1px solid #555;background:#202020;color:white;font-size:15px}
+button{width:100%;padding:15px;background:#c69a38;color:#171717;border:0;border-radius:9px;font-size:16px;font-weight:bold;margin-top:20px}
+#total{color:#e5b84e;font-size:20px;font-weight:bold;margin-top:15px}
+.note{color:#999;font-size:12px;text-align:center;margin-top:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>KING SHOP</h1>
+<p>فروشگاه اختصاصی آیتم ارپی سیتی</p>
+</header>
+<main>
+<h2>محصولات فروشگاه</h2>
+<div class="products">
+<div class="product"><div class="emoji">🍕</div><h3>پیتزا</h3><div class="price">108 سکه</div></div>
+<div class="product"><div class="emoji">🎂</div><h3>کیک تولد</h3><div class="price">200 سکه</div></div>
+<div class="product"><div class="emoji">🍳</div><h3>نیمرو</h3><div class="price">26 سکه</div></div>
+<div class="product"><div class="emoji">🍳</div><h3>املت</h3><div class="price">62 سکه</div></div>
+<div class="product"><div class="emoji">🍵</div><h3>دمنوش</h3><div class="price">64 سکه</div></div>
+<div class="product"><div class="emoji">⛽</div><h3>بنزین</h3><div class="price">45 سکه</div></div>
+</div>
+
+<h2>ثبت سفارش</h2>
+<form id="orderForm">
+<label>آیدی روبیکا</label>
+<input id="rubika" placeholder="@YourID" required>
+<label>آیتم مورد نظر</label>
+<select id="item">
+<option value="پیتزا">پیتزا - 108 سکه</option>
+<option value="کیک تولد">کیک تولد - 200 سکه</option>
+<option value="نیمرو">نیمرو - 26 سکه</option>
+<option value="املت">املت - 62 سکه</option>
+<option value="دمنوش">دمنوش - 64 سکه</option>
+<option value="بنزین">بنزین - 45 سکه</option>
+</select>
+<label>تعداد آیتم</label>
+<input id="count" type="number" min="1" value="1" required>
+<div id="total">مبلغ کل: 108 سکه</div>
+<button type="submit">ثبت سفارش</button>
+</form>
+<p class="note">KING SHOP | سفارش آنلاین آیتم</p>
+</main>
+<script>
+const prices={"پیتزا":108,"کیک تولد":200,"نیمرو":26,"املت":62,"دمنوش":64,"بنزین":45};
+function calculate(){
+const item=document.getElementById("item").value;
+const count=Math.max(1,Number(document.getElementById("count").value)||1);
+document.getElementById("total").textContent="مبلغ کل: "+prices[item]*count+" سکه";
+}
+document.getElementById("item").addEventListener("change",calculate);
+document.getElementById("count").addEventListener("input",calculate);
+document.getElementById("orderForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const btn = this.querySelector('button[type="submit"]');
+  const rubika = document.getElementById("rubika").value.trim();
+  const item = document.getElementById("item").value;
+  const count = Number(document.getElementById("count").value);
+
+  if (!rubika || !item || !Number.isInteger(count) || count < 1 || count > 1000) {
+    alert("اطلاعات سفارش را درست وارد کنید");
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "در حال ارسال...";
+
+  try {
+    await fetch("https://script.google.com/macros/s/AKfycbzOLA7St03PXKxSYAn2JNCRZjEcVMPs06yijmEf99xTJux_tEGw7S3crfWEQWrwA8rHmQ/exec", {
+      method: "POST",
+      mode: "no-cors",
+      headers: {
+        "Content-Type": "text/plain;charset=UTF-8"
+      },
+      body: JSON.stringify({
+        rubika: rubika,
+        item: item,
+        count: count
+      })
+    });
+
+    alert("درخواست ارسال شد؛ ثبت سفارش را در گوگل‌شیت بررسی کنید.");
+    this.reset();
+    calculate();
+
+  } catch (error) {
+    alert("خطا در ارسال سفارش؛ دوباره تلاش کنید.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "ثبت سفارش";
+  }
+});
+</script>
+</body>
+</html>
+
